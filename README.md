@@ -52,6 +52,8 @@ The Vercel project uses the repository root, the Vite preset, `npm ci`, `npm run
 
 `render.yaml` defines the Express API and a persistent disk mounted at `/var/data`, which is the path used by SQLite. Render's persistent disks require a paid web service; without one, SQLite data on Render's default filesystem is ephemeral. The Blueprint prompts for `ADMIN_PASSWORD` and `CLIENT_ORIGIN`; set the latter to the deployed Vercel origin. Set `JWT_SECRET` through the generated Blueprint value. Because a disk is attached, the service remains single-instance and deploys include a brief restart.
 
+If creating the Render service manually with the Docker runtime, use the repository root and its `Dockerfile`, leave Root Directory blank, and add a persistent disk mounted at `/data`. Set `DATABASE_FILE=/data/itam.sqlite`, `CLIENT_ORIGIN` to the exact Vercel origin, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and a strong `JWT_SECRET`. Render provides `PORT` to the container. Set the Render health check path to `/api/health`.
+
 ## Jenkins
 
 Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. The Jenkins agent needs Git, Node.js 20 or newer, npm, and native build tools (`python3`, `make`, and a C/C++ compiler) for SQLite dependencies. The pipeline installs from `package-lock.json`, builds the React client, and archives `dist/` after successful builds. For deployment jobs, provide `JWT_SECRET` and the admin seed values through Jenkins Credentials; do not store secrets in the Jenkinsfile or repository.
