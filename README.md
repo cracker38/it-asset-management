@@ -24,6 +24,24 @@ Run `npm run build`, set `NODE_ENV=production`, then run `npm start`. Express se
 
 Docker Engine and the Compose plugin are required. Set `JWT_SECRET` to a random secret of at least 32 characters and set `ADMIN_PASSWORD` in the ignored `.env` file. Start the production container with `docker compose up --build -d`, then open `http://localhost:4000`. Set `ITAM_CLIENT_ORIGIN` if users access the app from another host or domain. The application runs as an unprivileged user, and SQLite persists in the named `itam_data` volume. View logs with `docker compose logs -f itam`; stop it with `docker compose down`. The data volume remains after stopping the service. To delete the database too, remove the volume with `docker compose down --volumes`.
 
+## Kubernetes with Minikube
+
+The manifests in `k8s/` deploy one application replica with a persistent volume claim for SQLite. A single replica is intentional because SQLite is not a multi-writer cluster database. Install `kubectl` and Minikube, then run:
+
+```sh
+minikube start
+minikube image build -t itam-system:local .
+kubectl apply -f k8s/00-namespace.yaml
+kubectl create secret generic itam-secrets -n itam \
+  --from-env-file=<(grep -E '^(JWT_SECRET|ADMIN_EMAIL|ADMIN_PASSWORD)=' .env) \
+  --dry-run=client -o yaml | kubectl apply -f -
+kubectl apply -k k8s/
+kubectl rollout status deployment/itam -n itam
+kubectl port-forward -n itam service/itam 4001:4000
+```
+
+Open `http://localhost:4001`. The secret command reads the three seed/auth values from the ignored local `.env` file without adding them to the Kubernetes manifests. To inspect logs, run `kubectl logs -n itam deployment/itam`. The SQLite file is stored in the `itam-data` PVC; deleting the namespace or PVC deletes that data. This Minikube deployment is for development and evaluation, not a highly available production database setup.
+
 ## GitHub workflow
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
