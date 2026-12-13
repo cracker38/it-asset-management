@@ -24,6 +24,10 @@ Run `npm run build`, set `NODE_ENV=production`, then run `npm start`. Express se
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
 
+## Jenkins
+
+Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. The Jenkins agent needs Git, Node.js 20 or newer, npm, and native build tools (`python3`, `make`, and a C/C++ compiler) for SQLite dependencies. The pipeline installs from `package-lock.json`, builds the React client, and archives `dist/` after successful builds. For deployment jobs, provide `JWT_SECRET` and the admin seed values through Jenkins Credentials; do not store secrets in the Jenkinsfile or repository.
+
 ## Implemented modules
 
 - JWT login, public self-registration as Employee, current-user lookup, password change, bcrypt password storage, login/registration rate limiting, Helmet, CORS, and role checks.
