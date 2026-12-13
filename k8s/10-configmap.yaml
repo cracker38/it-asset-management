@@ -7,4 +7,4 @@ data:
   NODE_ENV: production
   PORT: "4000"
   DATABASE_FILE: /data/itam.sqlite
-  CLIENT_ORIGIN: http://localhost:4001
+  CLIENT_ORIGIN: http://localhost:18080

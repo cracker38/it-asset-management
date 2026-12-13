@@ -37,10 +37,10 @@ kubectl create secret generic itam-secrets -n itam \
   --dry-run=client -o yaml | kubectl apply -f -
 kubectl apply -k k8s/
 kubectl rollout status deployment/itam -n itam
-kubectl port-forward -n itam service/itam 4001:4000
+kubectl port-forward -n itam service/itam 18080:4000
 ```
 
-Open `http://localhost:4001`. The secret command reads the three seed/auth values from the ignored local `.env` file without adding them to the Kubernetes manifests. To inspect logs, run `kubectl logs -n itam deployment/itam`. The SQLite file is stored in the `itam-data` PVC; deleting the namespace or PVC deletes that data. This Minikube deployment is for development and evaluation, not a highly available production database setup.
+Keep the port-forward command running in its terminal and open `http://localhost:18080` in your browser. The port-forward is kept in the foreground so it stops when you press Ctrl+C. The secret command reads the three seed/auth values from the ignored local `.env` file without adding them to the Kubernetes manifests. To inspect logs, run `kubectl logs -n itam deployment/itam`. The SQLite file is stored in the `itam-data` PVC; deleting the namespace or PVC deletes that data. This Minikube deployment is for development and evaluation, not a highly available production database setup.
 
 ## GitHub workflow
 
