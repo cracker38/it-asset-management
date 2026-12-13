@@ -4,7 +4,7 @@ An IT asset management application built with React, Vite, Node.js, Express, and
 
 ## Requirements
 
-- Node.js 20 or newer
+- Node.js 22.x
 - npm
 
 ## Start locally
