@@ -20,6 +20,10 @@ At server startup, the initial administrator is inserted only when its email is 
 
 Run `npm run build`, set `NODE_ENV=production`, then run `npm start`. Express serves the built client and REST API. Configure HTTPS and a strong `JWT_SECRET` at the hosting layer.
 
+## Docker
+
+Docker Engine and the Compose plugin are required. Set `JWT_SECRET` to a random secret of at least 32 characters and set `ADMIN_PASSWORD` in the ignored `.env` file. Start the production container with `docker compose up --build -d`, then open `http://localhost:4000`. Set `ITAM_CLIENT_ORIGIN` if users access the app from another host or domain. The application runs as an unprivileged user, and SQLite persists in the named `itam_data` volume. View logs with `docker compose logs -f itam`; stop it with `docker compose down`. The data volume remains after stopping the service. To delete the database too, remove the volume with `docker compose down --volumes`.
+
 ## GitHub workflow
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
