@@ -46,6 +46,12 @@ Keep the port-forward command running in its terminal and open `http://localhost
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
 
+## Vercel frontend and Render API
+
+The Vercel project uses the repository root, the Vite preset, `npm ci`, `npm run build`, and `dist`. `vercel.json` supplies these settings and rewrites client-side routes to the React entry page. Once the Render service is created, set the Vercel environment variable `VITE_API_BASE_URL` to `https://<render-service>.onrender.com/api` for Production, Preview, and Development as appropriate, then redeploy. Set the Render `CLIENT_ORIGIN` variable to the Vercel production origin (for example, `https://<project>.vercel.app`).
+
+`render.yaml` defines the Express API and a persistent disk mounted at `/var/data`, which is the path used by SQLite. Render's persistent disks require a paid web service; without one, SQLite data on Render's default filesystem is ephemeral. The Blueprint prompts for `ADMIN_PASSWORD` and `CLIENT_ORIGIN`; set the latter to the deployed Vercel origin. Set `JWT_SECRET` through the generated Blueprint value. Because a disk is attached, the service remains single-instance and deploys include a brief restart.
+
 ## Jenkins
 
 Create a Pipeline or Multibranch Pipeline job that loads the repository's `Jenkinsfile`. The Jenkins agent needs Git, Node.js 20 or newer, npm, and native build tools (`python3`, `make`, and a C/C++ compiler) for SQLite dependencies. The pipeline installs from `package-lock.json`, builds the React client, and archives `dist/` after successful builds. For deployment jobs, provide `JWT_SECRET` and the admin seed values through Jenkins Credentials; do not store secrets in the Jenkinsfile or repository.

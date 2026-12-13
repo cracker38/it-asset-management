@@ -1,5 +1,6 @@
 node_modules/
 dist/
+.vercel/
 .env
 server/data/*.sqlite*
 npm-debug.log*
