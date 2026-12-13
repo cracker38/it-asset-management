@@ -1,3 +1,4 @@
+
 services:
   itam:
     build:
@@ -6,7 +7,7 @@ services:
     restart: unless-stopped
     init: true
     ports:
-      - "${ITAM_PORT:-4000}:4000"
+      - "${ITAM_PORT:-4001}:4000"
     environment:
       NODE_ENV: production
       PORT: 4000
@@ -14,7 +15,7 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       ADMIN_EMAIL: ${ADMIN_EMAIL:-it.elias38@gmail.com}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD in .env}
-      CLIENT_ORIGIN: ${ITAM_CLIENT_ORIGIN:-http://localhost:4000}
+      CLIENT_ORIGIN: ${ITAM_CLIENT_ORIGIN:-http://localhost:4001}
     volumes:
       - itam_data:/data
     healthcheck:
@@ -30,3 +31,4 @@ services:
 
 volumes:
   itam_data:
+
