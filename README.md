@@ -20,6 +20,10 @@ At server startup, the initial administrator is inserted only when its email is 
 
 Run `npm run build`, set `NODE_ENV=production`, then run `npm start`. Express serves the built client and REST API. Configure HTTPS and a strong `JWT_SECRET` at the hosting layer.
 
+## GitHub workflow
+
+Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
+
 ## Implemented modules
 
 - JWT login, public self-registration as Employee, current-user lookup, password change, bcrypt password storage, login/registration rate limiting, Helmet, CORS, and role checks.
