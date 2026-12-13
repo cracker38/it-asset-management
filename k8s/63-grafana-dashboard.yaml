@@ -1,0 +1,62 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard
+  namespace: monitoring
+data:
+  itam-availability.json: |
+    {
+      "annotations": {"list": []},
+      "editable": true,
+      "graphTooltip": 1,
+      "links": [],
+      "panels": [
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"min": 0, "max": 1, "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}] }}, "overrides": []},
+          "gridPos": {"h": 7, "w": 12, "x": 0, "y": 0},
+          "id": 1,
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+          "targets": [{"expr": "probe_success", "legendFormat": "{{service}}", "refId": "A"}],
+          "title": "Endpoint availability (1 = up)",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "s", "min": 0}, "overrides": []},
+          "gridPos": {"h": 7, "w": 12, "x": 12, "y": 0},
+          "id": 2,
+          "options": {"legend": {"displayMode": "list", "placement": "bottom", "showLegend": true}, "tooltip": {"mode": "multi", "sort": "none"}},
+          "targets": [{"expr": "probe_duration_seconds", "legendFormat": "{{service}}", "refId": "A"}],
+          "title": "Probe response time",
+          "type": "timeseries"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"min": 0, "max": 100, "unit": "percent", "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "yellow", "value": 95}, {"color": "green", "value": 99}] }}, "overrides": []},
+          "gridPos": {"h": 6, "w": 12, "x": 0, "y": 7},
+          "id": 3,
+          "options": {"colorMode": "value", "graphMode": "area", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+          "targets": [{"expr": "avg_over_time(probe_success[1h]) * 100", "legendFormat": "{{service}}", "refId": "A"}],
+          "title": "Endpoint availability over the last hour",
+          "type": "stat"
+        },
+        {
+          "datasource": {"type": "prometheus", "uid": "prometheus"},
+          "fieldConfig": {"defaults": {"unit": "none", "min": 0}, "overrides": []},
+          "gridPos": {"h": 6, "w": 12, "x": 12, "y": 7},
+          "id": 4,
+          "options": {"colorMode": "value", "graphMode": "none", "justifyMode": "auto", "orientation": "auto", "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false}, "showPercentChange": false, "textMode": "auto", "wideLayout": true},
+          "targets": [{"expr": "probe_http_status_code", "legendFormat": "{{service}}", "refId": "A"}],
+          "title": "HTTP status code",
+          "type": "stat"
+        }
+      ],
+      "refresh": "30s",
+      "schemaVersion": 39,
+      "tags": ["itam", "prometheus", "availability"],
+      "time": {"from": "now-6h", "to": "now"},
+      "title": "ITAM Availability",
+      "uid": "itam-availability",
+      "version": 1
+    }

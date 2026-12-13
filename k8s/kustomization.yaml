@@ -14,3 +14,9 @@ resources:
   - 55-prometheus-storage.yaml
   - 56-prometheus-deployment.yaml
   - 57-prometheus-service.yaml
+  - 61-grafana-datasource.yaml
+  - 62-grafana-dashboard-provider.yaml
+  - 63-grafana-dashboard.yaml
+  - 64-grafana-storage.yaml
+  - 65-grafana-deployment.yaml
+  - 66-grafana-service.yaml

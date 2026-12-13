@@ -54,6 +54,20 @@ kubectl port-forward -n monitoring service/prometheus 9090:9090
 
 Keep the port-forward terminal open and browse to `http://localhost:9090`. In **Graph**, query `probe_success` for current availability (`1` means responding successfully, `0` means the probe failed). Use `probe_http_status_code` for the returned status and `probe_duration_seconds` for response time. The `service` label distinguishes `vercel-frontend` from `render-api`. Prometheus is exposed only inside the cluster; use the local port-forward to view it.
 
+### Grafana dashboard
+
+Grafana is provisioned with the Prometheus data source and an ITAM availability dashboard. Before applying the Kubernetes bundle for the first time, create its admin password Secret:
+
+```sh
+kubectl create secret generic grafana-admin -n monitoring \
+  --from-literal=admin-password='<choose-a-strong-password>'
+kubectl apply -k k8s/
+kubectl rollout status deployment/grafana -n monitoring
+kubectl port-forward -n monitoring service/grafana 3000:3000
+```
+
+Keep the port-forward terminal open and browse to `http://localhost:3000`. Sign in as `admin` with the password stored in the Secret. Open **Dashboards → ITAM → ITAM Availability** for endpoint status, probe duration, HTTP status, and one-hour availability. Grafana stores its configuration in a 1 GiB PVC. To rotate the admin password, update the Secret and reset Grafana's admin credential as described in Grafana's documentation.
+
 ## GitHub workflow
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.
