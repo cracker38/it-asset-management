@@ -42,6 +42,18 @@ kubectl port-forward -n itam service/itam 18080:4000
 
 Keep the port-forward command running in its terminal and open `http://localhost:18080` in your browser. The port-forward is kept in the foreground so it stops when you press Ctrl+C. The secret command reads the three seed/auth values from the ignored local `.env` file without adding them to the Kubernetes manifests. To inspect logs, run `kubectl logs -n itam deployment/itam`. The SQLite file is stored in the `itam-data` PVC; deleting the namespace or PVC deletes that data. This Minikube deployment is for development and evaluation, not a highly available production database setup.
 
+### Prometheus availability monitoring
+
+The same Kustomize bundle deploys Prometheus and the Prometheus Blackbox Exporter in the `monitoring` namespace. It probes the Vercel login page and Render API health endpoint every 30 seconds, retaining seven days of samples in a 2 GB PVC. After applying the manifests, wait for both deployments:
+
+```sh
+kubectl rollout status deployment/blackbox-exporter -n monitoring
+kubectl rollout status deployment/prometheus -n monitoring
+kubectl port-forward -n monitoring service/prometheus 9090:9090
+```
+
+Keep the port-forward terminal open and browse to `http://localhost:9090`. In **Graph**, query `probe_success` for current availability (`1` means responding successfully, `0` means the probe failed). Use `probe_http_status_code` for the returned status and `probe_duration_seconds` for response time. The `service` label distinguishes `vercel-frontend` from `render-api`. Prometheus is exposed only inside the cluster; use the local port-forward to view it.
+
 ## GitHub workflow
 
 Use a short feature branch for changes and open a pull request against `main`. The GitHub Actions workflow in `.github/workflows/ci.yml` runs `npm ci` and `npm run build` for pushes and pull requests. Merge after the check succeeds. Repository secrets and the local `.env` file are not required by the build and must not be committed.

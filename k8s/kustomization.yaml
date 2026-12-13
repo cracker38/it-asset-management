@@ -6,3 +6,11 @@ resources:
   - 20-storage.yaml
   - 30-deployment.yaml
   - 40-service.yaml
+  - 50-monitoring-namespace.yaml
+  - 51-blackbox-config.yaml
+  - 52-blackbox-deployment.yaml
+  - 53-blackbox-service.yaml
+  - 54-prometheus-config.yaml
+  - 55-prometheus-storage.yaml
+  - 56-prometheus-deployment.yaml
+  - 57-prometheus-service.yaml
